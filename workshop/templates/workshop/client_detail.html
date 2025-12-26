@@ -1,0 +1,124 @@
+{% extends 'workshop/base.html' %}
+
+{% block title %}{{ client.full_name }} - Мастерская{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ client.full_name }}</h1>
+    <div>
+        <a href="{% url 'client_update' client.pk %}" class="btn btn-outline-secondary">
+            <i class="bi bi-pencil"></i> Редактировать
+        </a>
+        <a href="{% url 'client_list' %}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Контактная информация</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Телефон:</strong><br>{{ client.phone }}</p>
+                <p><strong>Email:</strong><br>{{ client.email|default:"Не указан" }}</p>
+                <p><strong>Адрес:</strong><br>{{ client.address|default:"Не указан"|linebreaks }}</p>
+                <p class="mb-0"><strong>Дата регистрации:</strong><br>{{ client.created_at|date:"d.m.Y H:i" }}</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Техника клиента</h5>
+                <a href="{% url 'appliance_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-primary">
+                    <i class="bi bi-plus"></i> Добавить
+                </a>
+            </div>
+            <div class="card-body">
+                {% if appliances %}
+                    <div class="list-group list-group-flush">
+                        {% for appliance in appliances %}
+                        <div class="list-group-item px-0">
+                            <strong>{{ appliance.appliance_type }}</strong><br>
+                            <small class="text-muted">{{ appliance.brand }} {{ appliance.model }}</small>
+                            {% if appliance.serial_number %}
+                            <br><small class="text-muted">S/N: {{ appliance.serial_number }}</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Техника не зарегистрирована</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">История ремонтов</h5>
+                <a href="{% url 'repair_order_create' %}?client_id={{ client.pk }}" class="btn btn-sm btn-success">
+                    <i class="bi bi-plus-circle"></i> Новый заказ
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if repair_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Номер</th>
+                                    <th>Техника</th>
+                                    <th>Статус</th>
+                                    <th>Дата</th>
+                                    <th>Сумма</th>
+                                    <th>Действия</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in repair_orders %}
+                                <tr>
+                                    <td><strong>{{ order.order_number }}</strong></td>
+                                    <td>{{ order.appliance }}</td>
+                                    <td>
+                                        {% if order.status == 'received' %}
+                                            <span class="badge bg-secondary status-badge">{{ order.get_status_display }}</span>
+                                        {% elif order.status == 'diagnosing' %}
+                                            <span class="badge bg-info status-badge">{{ order.get_status_display }}</span>
+                                        {% elif order.status == 'waiting_parts' %}
+                                            <span class="badge bg-warning status-badge">{{ order.get_status_display }}</span>
+                                        {% elif order.status == 'in_progress' %}
+                                            <span class="badge bg-primary status-badge">{{ order.get_status_display }}</span>
+                                        {% elif order.status == 'completed' %}
+                                            <span class="badge bg-success status-badge">{{ order.get_status_display }}</span>
+                                        {% elif order.status == 'rejected' %}
+                                            <span class="badge bg-danger status-badge">{{ order.get_status_display }}</span>
+                                        {% elif order.status == 'issued' %}
+                                            <span class="badge bg-dark status-badge">{{ order.get_status_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ order.created_at|date:"d.m.Y" }}</td>
+                                    <td><strong>{{ order.total_cost|floatformat:2 }} ₽</strong></td>
+                                    <td class="table-actions">
+                                        <a href="{% url 'repair_order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="p-4 text-center text-muted">
+                        История ремонтов отсутствует
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'workshop/base.html' %}
+
+{% block title %}Добавление техники - Мастерская{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">Добавление техники</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.client.id_for_label }}" class="form-label">{{ form.client.label }}</label>
+                        {{ form.client }}
+                        {% if form.client.errors %}
+                            <div class="text-danger small">{{ form.client.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.appliance_type.id_for_label }}" class="form-label">{{ form.appliance_type.label }}</label>
+                        {{ form.appliance_type }}
+                        {% if form.appliance_type.errors %}
+                            <div class="text-danger small">{{ form.appliance_type.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.brand.id_for_label }}" class="form-label">{{ form.brand.label }}</label>
+                        {{ form.brand }}
+                        {% if form.brand.errors %}
+                            <div class="text-danger small">{{ form.brand.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.model.id_for_label }}" class="form-label">{{ form.model.label }}</label>
+                        {{ form.model }}
+                        {% if form.model.errors %}
+                            <div class="text-danger small">{{ form.model.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.serial_number.id_for_label }}" class="form-label">{{ form.serial_number.label }}</label>
+                        {{ form.serial_number }}
+                        {% if form.serial_number.errors %}
+                            <div class="text-danger small">{{ form.serial_number.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Сохранить
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="window.close();">Закрыть</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

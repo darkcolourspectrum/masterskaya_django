@@ -1,0 +1,109 @@
+{% extends 'workshop/base.html' %}
+
+{% block title %}Новый заказ - Мастерская{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">Приём техники в ремонт</h1>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.client.id_for_label }}" class="form-label">{{ form.client.label }}</label>
+                        {{ form.client }}
+                        {% if form.client.errors %}
+                            <div class="text-danger small">{{ form.client.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            <a href="{% url 'client_create' %}" target="_blank">Добавить нового клиента</a>
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.appliance.id_for_label }}" class="form-label">{{ form.appliance.label }}</label>
+                        {{ form.appliance }}
+                        {% if form.appliance.errors %}
+                            <div class="text-danger small">{{ form.appliance.errors }}</div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            Сначала выберите клиента. <span id="add-appliance-link"></span>
+                        </small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.problem_description.id_for_label }}" class="form-label">{{ form.problem_description.label }}</label>
+                        {{ form.problem_description }}
+                        {% if form.problem_description.errors %}
+                            <div class="text-danger small">{{ form.problem_description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Принять в ремонт
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5><i class="bi bi-info-circle"></i> Информация</h5>
+                <p class="mb-2 small">При приёме техники в ремонт укажите:</p>
+                <ul class="small mb-0">
+                    <li>Клиента (владельца техники)</li>
+                    <li>Технику клиента</li>
+                    <li>Описание проблемы со слов клиента</li>
+                </ul>
+                <hr>
+                <p class="mb-0 small text-muted">После создания заказа вы сможете добавить работы и использованные компоненты.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#id_client').on('change', function() {
+        var clientId = $(this).val();
+        if (clientId) {
+            $.ajax({
+                url: '/api/client/' + clientId + '/appliances/',
+                success: function(data) {
+                    var applianceSelect = $('#id_appliance');
+                    applianceSelect.empty();
+                    applianceSelect.append('<option value="">---------</option>');
+                    $.each(data, function(index, appliance) {
+                        applianceSelect.append('<option value="' + appliance.id + '">' + appliance.text + '</option>');
+                    });
+                    
+                    $('#add-appliance-link').html('<a href="/appliances/create/?client_id=' + clientId + '" target="_blank">Добавить новую технику</a>');
+                }
+            });
+        } else {
+            $('#id_appliance').empty().append('<option value="">---------</option>');
+            $('#add-appliance-link').empty();
+        }
+    });
+    
+    {% if form.client.initial %}
+    $('#id_client').trigger('change');
+    {% endif %}
+});
+</script>
+{% endblock %}

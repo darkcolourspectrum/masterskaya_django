@@ -1,0 +1,93 @@
+{% extends 'workshop/base.html' %}
+
+{% block title %}Закупка компонента - Мастерская{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+    <h1 class="h2">Закупка компонента</h1>
+    <a href="{% url 'component_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Назад
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-3">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Информация о компоненте</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Название:</strong> {{ component.name }}</p>
+                <p><strong>Артикул:</strong> {{ component.article }}</p>
+                <p><strong>Текущая цена:</strong> {{ component.price|floatformat:2 }} ₽</p>
+                <p><strong>На складе:</strong> {{ component.quantity_in_stock }} шт.</p>
+                <p class="mb-0"><strong>Минимальный уровень:</strong> {{ component.min_stock_level }} шт.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Оформление закупки</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.quantity.id_for_label }}" class="form-label">{{ form.quantity.label }}</label>
+                        {{ form.quantity }}
+                        {% if form.quantity.errors %}
+                            <div class="text-danger small">{{ form.quantity.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.purchase_price.id_for_label }}" class="form-label">{{ form.purchase_price.label }}</label>
+                        {{ form.purchase_price }}
+                        {% if form.purchase_price.errors %}
+                            <div class="text-danger small">{{ form.purchase_price.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.supplier.id_for_label }}" class="form-label">{{ form.supplier.label }}</label>
+                        {{ form.supplier }}
+                        {% if form.supplier.errors %}
+                            <div class="text-danger small">{{ form.supplier.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger small">{{ form.notes.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-cart-check"></i> Оформить закупку
+                        </button>
+                        <a href="{% url 'component_list' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5><i class="bi bi-info-circle"></i> Информация</h5>
+                <p class="small mb-0">При оформлении закупки:</p>
+                <ul class="small mb-0">
+                    <li>Компонент будет добавлен на склад</li>
+                    <li>Количество на складе увеличится автоматически</li>
+                    <li>Закупка сохранится в истории</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
